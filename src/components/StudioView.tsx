@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   Loader2,
   Play,
   Plus,
+  RotateCcw,
   Trash2,
   Volume2,
   Wand2,
@@ -31,6 +32,7 @@ import {
   type DialogueTurn,
 } from "../utils/scriptUtils";
 import { ErrorBanner } from "./ErrorBanner";
+import { GlassSelect } from "./GlassSelect";
 import { WaveformPlayer } from "./WaveformPlayer";
 
 interface StudioViewProps {
@@ -71,6 +73,50 @@ export function StudioView({
   const turnRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
 
   const activeRecipe = STYLE_RECIPES.find((r) => r.id === draft.selectedStyleId);
+  const defaultExpressiveness = activeRecipe?.expressiveness ?? 52;
+  const defaultPace = activeRecipe?.pace ?? 46;
+  const isExpressivenessModified = draft.expressiveness !== defaultExpressiveness;
+  const isPaceModified = draft.pace !== defaultPace;
+
+  const styleOptions = STYLE_RECIPES.map((recipe) => ({
+    value: recipe.id,
+    label: recipe.name,
+    description: recipe.summary,
+  }));
+
+  const languageOptions = LANGUAGE_OPTIONS.map((lang) => ({
+    value: lang.code,
+    label: lang.label,
+  }));
+
+  const voiceOptions = VOICE_PERSONAS.map((v) => ({
+    value: v.id,
+    label: `${v.name} — ${v.register.split("·")[0].trim()}`,
+    description: v.bestFor,
+  }));
+
+  const qualityOptions: Array<{
+    value: "expressive" | "fast";
+    label: string;
+    description: string;
+  }> = [
+    {
+      value: "expressive",
+      label: "Expressive (Most Natural)",
+      description: "Richer emotion, breath cues, and organic pacing",
+    },
+    {
+      value: "fast",
+      label: "Fast Draft",
+      description: "Quicker turnaround for testing scripts",
+    },
+  ];
+
+  const speakerOptions = draft.speakers.map((s) => ({
+    value: s.speaker,
+    label: s.speaker || "Speaker",
+  }));
+
   const combinedText =
     draft.mode === "single"
       ? draft.script
@@ -84,6 +130,9 @@ export function StudioView({
     draft.expressiveness,
     draft.pace
   );
+
+  const expressivenessPct = ((draft.expressiveness - 10) / (100 - 10)) * 100;
+  const pacePct = ((draft.pace - 10) / (95 - 10)) * 100;
 
   const handleInsertCue = (token: string) => {
     if (draft.mode === "single") {
@@ -195,7 +244,7 @@ export function StudioView({
             role="tab"
             aria-selected={draft.mode === "single"}
             onClick={() => onSwitchMode("single")}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-[#D93829] ${
               draft.mode === "single"
                 ? "liquid-thumb text-[#0F172A]"
                 : "text-[#475569] hover:text-[#0F172A]"
@@ -208,7 +257,7 @@ export function StudioView({
             role="tab"
             aria-selected={draft.mode === "dialogue"}
             onClick={() => onSwitchMode("dialogue")}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-[#D93829] ${
               draft.mode === "dialogue"
                 ? "liquid-thumb text-[#0F172A]"
                 : "text-[#475569] hover:text-[#0F172A]"
@@ -302,7 +351,7 @@ export function StudioView({
 
           {/* Editor Area */}
           {draft.mode === "single" ? (
-            <div className="flex flex-1 flex-col p-5">
+            <div key="single-editor" className="liquid-mode-enter flex flex-1 flex-col p-5">
               <label htmlFor="single-script-editor" className="sr-only">
                 Voiceover script
               </label>
@@ -317,7 +366,7 @@ export function StudioView({
               />
             </div>
           ) : (
-            <div className="p-5">
+            <div key="dialogue-editor" className="liquid-mode-enter p-5">
               {/* Speaker Cast Row */}
               <div className="mb-5 grid grid-cols-1 gap-3 border-b border-white/55 pb-5 sm:grid-cols-2">
                 {draft.speakers.map((speaker, idx) => (
@@ -339,23 +388,17 @@ export function StudioView({
                     <label htmlFor={`speaker-voice-${idx}`} className="sr-only">
                       Voice for {speaker.speaker}
                     </label>
-                    <select
+                    <GlassSelect
                       id={`speaker-voice-${idx}`}
                       value={speaker.voice}
-                      onChange={(e) =>
-                        handleUpdateSpeakerVoice(
-                          idx,
-                          e.target.value as VoiceId
-                        )
+                      options={voiceOptions}
+                      onChange={(nextVoice) =>
+                        handleUpdateSpeakerVoice(idx, nextVoice)
                       }
-                      className="liquid-control flex-1 rounded-[12px] px-2.5 py-1.5 text-xs font-medium text-[#0F172A] focus:outline-2 focus:outline-[#0F172A]/30"
-                    >
-                      {VOICE_PERSONAS.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name} — {v.register.split("·")[0].trim()}
-                        </option>
-                      ))}
-                    </select>
+                      sheetTitle={`Voice for ${speaker.speaker || `Speaker ${idx + 1}`}`}
+                      ariaLabel={`Voice for ${speaker.speaker}`}
+                      triggerClassName="flex-1 rounded-[12px] px-2.5 py-1.5 text-xs font-medium min-w-0"
+                    />
                   </div>
                 ))}
               </div>
@@ -372,20 +415,18 @@ export function StudioView({
                         >
                           Line {index + 1} speaker
                         </label>
-                        <select
+                        <GlassSelect
                           id={`turn-speaker-${turn.id}`}
                           value={turn.speaker}
-                          onChange={(e) =>
-                            handleUpdateTurn(turn.id, { speaker: e.target.value })
+                          options={speakerOptions}
+                          onChange={(nextSpeaker) =>
+                            handleUpdateTurn(turn.id, { speaker: nextSpeaker })
                           }
-                          className="liquid-control shrink-0 rounded-full px-3 py-1 text-xs font-semibold text-[#0F172A] focus:outline-2 focus:outline-[#D93829]"
-                        >
-                          {draft.speakers.map((s, si) => (
-                            <option key={si} value={s.speaker}>
-                              {s.speaker}
-                            </option>
-                          ))}
-                        </select>
+                          sheetTitle={`Speaker for line ${index + 1}`}
+                          ariaLabel={`Line ${index + 1} speaker`}
+                          compact
+                          triggerClassName="shrink-0 max-w-[140px]"
+                        />
                         <label
                           htmlFor={`turn-style-${turn.id}`}
                           className="sr-only"
@@ -535,10 +576,10 @@ export function StudioView({
                           onUpdateDraft({ selectedVoice: persona.id })
                         }
                         aria-pressed={selected}
-                        className={`flex flex-col items-center gap-1 rounded-[16px] p-1.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+                        className={`flex flex-col items-center gap-1 rounded-[16px] p-1.5 text-center transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-[#D93829] ${
                           selected
-                            ? "liquid-dark-btn text-white"
-                            : "text-[#475569] hover:bg-white/50 hover:text-[#0F172A]"
+                            ? "liquid-dark-btn scale-[1.02] text-white"
+                            : "text-[#475569] hover:-translate-y-0.5 hover:bg-white/55 hover:text-[#0F172A]"
                         }`}
                       >
                         <img
@@ -571,11 +612,12 @@ export function StudioView({
                 </span>
               </div>
 
-              <select
+              <GlassSelect
                 id="style-recipe-select"
                 value={draft.selectedStyleId}
-                onChange={(e) => {
-                  const next = STYLE_RECIPES.find((r) => r.id === e.target.value);
+                options={styleOptions}
+                onChange={(nextStyleId) => {
+                  const next = STYLE_RECIPES.find((r) => r.id === nextStyleId);
                   if (next) {
                     onUpdateDraft({
                       selectedStyleId: next.id,
@@ -585,14 +627,10 @@ export function StudioView({
                     });
                   }
                 }}
-                className="liquid-control w-full rounded-[14px] px-3 py-2 text-sm text-[#0F172A] focus:outline-2 focus:outline-[#0F172A]/25"
-              >
-                {STYLE_RECIPES.map((recipe) => (
-                  <option key={recipe.id} value={recipe.id}>
-                    {recipe.name}
-                  </option>
-                ))}
-              </select>
+                sheetTitle="Delivery Style"
+                ariaLabel="Delivery Style"
+                triggerClassName="min-h-[42px]"
+              />
 
               <label
                 htmlFor="custom-direction"
@@ -608,23 +646,42 @@ export function StudioView({
                   onUpdateDraft({ customDirection: e.target.value })
                 }
                 placeholder="Describe warmth, room feel, emotion, or subtle quirks..."
-                className="liquid-glass-well mt-1.5 w-full resize-none rounded-[14px] px-3 py-2 text-xs leading-relaxed text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0F172A]/30 focus:outline-none"
+                className="liquid-glass-well mt-1.5 w-full resize-none rounded-[14px] px-3 py-2 text-xs leading-relaxed text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#0F172A]/30 focus:outline-none"
               />
             </div>
 
             {/* Expressiveness & Pacing Sliders */}
-            <div className="space-y-3.5 p-4">
+            <div className="space-y-4 p-4">
               <div>
-                <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="mb-2 flex items-center justify-between gap-2 text-xs">
                   <label
                     htmlFor="expressiveness-slider"
                     className="font-medium text-[#0F172A]"
                   >
                     Expressiveness
                   </label>
-                  <span className="font-mono tabular-nums text-[#475569]">
-                    {draft.expressiveness}%
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono tabular-nums text-[#475569]">
+                      {draft.expressiveness}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateDraft({ expressiveness: defaultExpressiveness })
+                      }
+                      disabled={!isExpressivenessModified}
+                      aria-label={`Reset Expressiveness to ${defaultExpressiveness}%`}
+                      title={`Reset to preset default (${defaultExpressiveness}%)`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+                        isExpressivenessModified
+                          ? "border border-[#D93829]/30 bg-red-50/85 text-[#D93829] hover:bg-red-100/80 active:scale-95"
+                          : "cursor-default border border-transparent text-[#94A3B8] opacity-65"
+                      }`}
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      Reset
+                    </button>
+                  </div>
                 </div>
                 <input
                   id="expressiveness-slider"
@@ -632,28 +689,55 @@ export function StudioView({
                   min={10}
                   max={100}
                   value={draft.expressiveness}
+                  style={
+                    {
+                      "--slider-pct": `${Math.max(0, Math.min(100, expressivenessPct))}%`,
+                    } as CSSProperties
+                  }
                   onChange={(e) =>
                     onUpdateDraft({ expressiveness: Number(e.target.value) })
                   }
                   className="studio-slider w-full"
                 />
-                <div className="mt-1 flex justify-between text-[11px] text-[#64748B]">
+                <div className="mt-1.5 flex justify-between text-[11px] text-[#64748B]">
                   <span>Understated</span>
+                  {isExpressivenessModified && (
+                    <span className="font-mono tabular-nums text-[#64748B]">
+                      Default {defaultExpressiveness}%
+                    </span>
+                  )}
                   <span>Dynamic</span>
                 </div>
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between text-xs">
+                <div className="mb-2 flex items-center justify-between gap-2 text-xs">
                   <label
                     htmlFor="pace-slider"
                     className="font-medium text-[#0F172A]"
                   >
                     Speaking Pace
                   </label>
-                  <span className="font-mono tabular-nums text-[#475569]">
-                    {draft.pace}%
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono tabular-nums text-[#475569]">
+                      {draft.pace}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateDraft({ pace: defaultPace })}
+                      disabled={!isPaceModified}
+                      aria-label={`Reset Speaking Pace to ${defaultPace}%`}
+                      title={`Reset to preset default (${defaultPace}%)`}
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+                        isPaceModified
+                          ? "border border-[#D93829]/30 bg-red-50/85 text-[#D93829] hover:bg-red-100/80 active:scale-95"
+                          : "cursor-default border border-transparent text-[#94A3B8] opacity-65"
+                      }`}
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      Reset
+                    </button>
+                  </div>
                 </div>
                 <input
                   id="pace-slider"
@@ -661,13 +745,23 @@ export function StudioView({
                   min={10}
                   max={95}
                   value={draft.pace}
+                  style={
+                    {
+                      "--slider-pct": `${Math.max(0, Math.min(100, pacePct))}%`,
+                    } as CSSProperties
+                  }
                   onChange={(e) =>
                     onUpdateDraft({ pace: Number(e.target.value) })
                   }
                   className="studio-slider w-full"
                 />
-                <div className="mt-1 flex justify-between text-[11px] text-[#64748B]">
+                <div className="mt-1.5 flex justify-between text-[11px] text-[#64748B]">
                   <span>Unhurried</span>
+                  {isPaceModified && (
+                    <span className="font-mono tabular-nums text-[#64748B]">
+                      Default {defaultPace}%
+                    </span>
+                  )}
                   <span>Brisk</span>
                 </div>
               </div>
@@ -678,45 +772,40 @@ export function StudioView({
               <div>
                 <label
                   htmlFor="language-select"
-                  className="block text-xs font-medium text-[#475569]"
+                  className="mb-1.5 block text-xs font-medium text-[#475569]"
                 >
                   Accent / Language
                 </label>
-                <select
+                <GlassSelect
                   id="language-select"
                   value={draft.language}
-                  onChange={(e) => onUpdateDraft({ language: e.target.value })}
-                  className="liquid-control mt-1.5 w-full rounded-[14px] px-2.5 py-2 text-xs font-medium text-[#0F172A] focus:outline-2 focus:outline-[#0F172A]/25"
-                >
-                  {LANGUAGE_OPTIONS.map((lang) => (
-                    <option key={lang.code} value={lang.code}>
-                      {lang.label}
-                    </option>
-                  ))}
-                </select>
+                  options={languageOptions}
+                  onChange={(nextLang) => onUpdateDraft({ language: nextLang })}
+                  sheetTitle="Accent / Language"
+                  ariaLabel="Accent / Language"
+                  triggerClassName="min-h-[42px] px-3 py-2 text-xs font-medium"
+                />
               </div>
 
               {draft.mode === "single" && (
                 <div>
                   <label
                     htmlFor="quality-select"
-                    className="block text-xs font-medium text-[#475569]"
+                    className="mb-1.5 block text-xs font-medium text-[#475569]"
                   >
                     Voice Mode
                   </label>
-                  <select
+                  <GlassSelect
                     id="quality-select"
                     value={draft.quality}
-                    onChange={(e) =>
-                      onUpdateDraft({
-                        quality: e.target.value as "expressive" | "fast",
-                      })
+                    options={qualityOptions}
+                    onChange={(nextQuality) =>
+                      onUpdateDraft({ quality: nextQuality })
                     }
-                    className="liquid-control mt-1.5 w-full rounded-[14px] px-2.5 py-2 text-xs font-medium text-[#0F172A] focus:outline-2 focus:outline-[#0F172A]/25"
-                  >
-                    <option value="expressive">Expressive (Most Natural)</option>
-                    <option value="fast">Fast Draft</option>
-                  </select>
+                    sheetTitle="Voice Mode"
+                    ariaLabel="Voice Mode"
+                    triggerClassName="min-h-[42px] px-3 py-2 text-xs font-medium"
+                  />
                 </div>
               )}
             </div>

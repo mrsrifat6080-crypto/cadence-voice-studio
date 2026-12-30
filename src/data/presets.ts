@@ -101,6 +101,7 @@ export const STORY_CHARACTERS: StoryCharacter[] = [
       "<breath> The porch light stayed on every night at eleven... even after the house went quiet ten years ago. <sigh> Nobody in town ever asked why—until the old postman found a new letter waiting inside.",
     banglaSample:
       "<breath> রাত ঠিক বারোটা বাজে... পুরো পাড়া নিস্তব্ধ। তবুও পুরোনো বাড়ির ওপরতলার জানালায় প্রতি রাতে একই আলো জ্বলে ওঠে। <sigh> কেউ জানে না, ওখানে কে অপেক্ষা করছে... কিন্তু সেদিন দরজায় একটা চিঠি পড়ে ছিল।",
+    category: "mystery",
   },
   {
     id: "fireside-storyteller",
@@ -120,6 +121,7 @@ export const STORY_CHARACTERS: StoryCharacter[] = [
       "<breath> When the monsoon rain finally softened over the courtyard, my grandmother opened the brass trunk... and every folded letter inside still carried the scent of cedar and forgotten summers.",
     banglaSample:
       "<breath> বর্ষার সন্ধ্যাটা যখন ধীরে ধীরে নেমে আসত, দাদু বারান্দার কাঠের চেয়ারে বসে গল্প শুরু করতেন... <sigh> বাইরে ঝমঝম বৃষ্টির শব্দ, আর ভেতরে এক অদ্ভুত উষ্ণতা—যেন সময়টা তখন থমকে যেত।",
+    category: "storytelling",
   },
   {
     id: "shadow-chronicler",
@@ -139,6 +141,67 @@ export const STORY_CHARACTERS: StoryCharacter[] = [
       "Everyone remembers hearing the footsteps. <breath> That's not the strange part. <gasp> The strange part... is that the hallway camera recorded an empty floor the entire time.",
     banglaSample:
       "সবাই সেই পায়ের শব্দটা শুনেছিল। <breath> কিন্তু আসল অবাক করা ব্যাপারটা সেটা নয়। <gasp> সিসিটিভি ফুটেজ খুলে দেখা গেল... পুরো করিডোরটা তখন একদম ফাঁকা ছিল।",
+    category: "mystery",
+  },
+  {
+    id: "curious-explainer",
+    name: "Curious Explainer",
+    banglaName: "সহজ ব্যাখ্যাকারী",
+    vibe: "Science & YouTube explainer · Crisp curiosity",
+    baseVoice: "Zephyr",
+    portraitUrl: "/src/assets/images/char_curious_explainer_1798657357254.jpg",
+    description:
+      "Bright, engaging explainer voice that turns complex science, psychology, and everyday mysteries into clear, memorable stories.",
+    direction:
+      "Curious, warm, energetic YouTube explainer host with crisp diction, buoyant melodic inflection, and brief thoughtful pauses right before each key insight",
+    expressiveness: 68,
+    pace: 56,
+    defaultLanguage: "bn-BD",
+    englishSample:
+      "Wait—have you ever wondered why airplane windows are never square? <breath> Sharp corners quietly trap pressure until tiny cracks form... so one simple curve keeps the whole cabin safe at thirty-five thousand feet.",
+    banglaSample:
+      "আচ্ছা, কখনো ভেবে দেখেছেন উড়োজাহাজের জানালাগুলো কেন কখনো চারকোনা হয় না? <breath> আসলে তীক্ষ্ণ কোণায় বাতাসের চাপ জমে গিয়ে ফাটল ধরতে পারে... তাই ওই একটা ছোট্ট বাঁকই পুরো বিমানকে নিরাপদ রাখে।",
+    category: "explainer",
+  },
+  {
+    id: "tech-briefing",
+    name: "Tech Briefing",
+    banglaName: "টেক বিশ্লেষক",
+    vibe: "Modern tech explainer · Sharp & clear",
+    baseVoice: "Fenrir",
+    portraitUrl: "/src/assets/images/char_tech_briefing_1798657357786.jpg",
+    description:
+      "Crisp, modern tech narrator tailored for AI breakdowns, gadget reviews, app walkthroughs, and fast-moving explainer videos.",
+    direction:
+      "Sharp, confident modern tech explainer host with clean studio pacing, articulate clarity, zero hype shouting, and subtle emphasis on numbers and takeaways",
+    expressiveness: 62,
+    pace: 58,
+    defaultLanguage: "bn-BD",
+    englishSample:
+      "Here's the real reason your phone battery feels weaker after two years. <breath> It isn't one big failure—it's hundreds of tiny chemical cycles wearing down how smoothly energy moves inside.",
+    banglaSample:
+      "দুই বছর পর আপনার ফোনের ব্যাটারি দ্রুত শেষ হয়ে যাওয়ার আসল কারণটা কী জানেন? <breath> এটা হঠাৎ কোনো ত্রুটি নয়... প্রতিদিনের চার্জিং সাইকেল ধীরে ধীরে ব্যাটারির ভেতরের ক্ষমতা কমিয়ে দেয়।",
+    category: "explainer",
+  },
+  {
+    id: "history-guide",
+    name: "History Guide",
+    banglaName: "ইতিহাস কথক",
+    vibe: "Documentary explainer · Deep clarity",
+    baseVoice: "Charon",
+    portraitUrl: "/src/assets/images/char_history_guide_1798657357818.jpg",
+    description:
+      "Measured, authoritative explainer ideal for history documentaries, biographies, geopolitics, and thoughtful video essays.",
+    direction:
+      "Calm, absorbing documentary historian explaining big moments clearly; rich grounded tone, effortless rhythm, and respectful pauses that let key facts resonate",
+    expressiveness: 64,
+    pace: 40,
+    defaultLanguage: "bn-BD",
+    englishSample:
+      "<breath> Centuries before GPS existed, sailors crossed open oceans using just the stars and a brass astrolabe. <sigh> One misread angle meant missing an entire coastline by hundreds of miles.",
+    banglaSample:
+      "<breath> জিপিএস আসার বহু শতাব্দী আগেও নাবিকরা শুধু আকাশের তারা আর পিতলের যন্ত্র দেখে বিশাল সমুদ্র পাড়ি দিতেন। <sigh> কোণের সামান্য একটু ভুলেই হারিয়ে যেত পুরো উপকূল।",
+    category: "explainer",
   },
 ];
 
@@ -228,6 +291,51 @@ export const STYLE_RECIPES: StyleRecipe[] = [
       "We built it to feel quiet from the first second. <breath> No blinking dashboards, no endless setup... just clean controls that stay out of your way until you actually need them.",
   },
   {
+    id: "curious-explainer",
+    name: "Curious Explainer (সহজ ব্যাখ্যাকারী)",
+    summary: "Bright science & YouTube explainer pacing with crisp clarity.",
+    bestVoice: "Zephyr",
+    direction:
+      "Curious, warm, energetic YouTube explainer host with crisp diction, buoyant melodic inflection, and brief thoughtful pauses right before each key insight",
+    expressiveness: 68,
+    pace: 56,
+    mood: "explainer",
+    sampleScript:
+      "Wait—have you ever wondered why airplane windows are never square? <breath> Sharp corners quietly trap pressure until tiny cracks form... so one simple curve keeps the whole cabin safe at thirty-five thousand feet.",
+    banglaSampleScript:
+      "আচ্ছা, কখনো ভেবে দেখেছেন উড়োজাহাজের জানালাগুলো কেন কখনো চারকোনা হয় না? <breath> আসলে তীক্ষ্ণ কোণায় বাতাসের চাপ জমে গিয়ে ফাটল ধরতে পারে... তাই ওই একটা ছোট্ট বাঁকই পুরো বিমানকে নিরাপদ রাখে।",
+  },
+  {
+    id: "tech-briefing",
+    name: "Tech Briefing (টেক বিশ্লেষক)",
+    summary: "Sharp, modern tech and tutorial explainer without hype.",
+    bestVoice: "Fenrir",
+    direction:
+      "Sharp, confident modern tech explainer host with clean studio pacing, articulate clarity, zero hype shouting, and subtle emphasis on numbers and takeaways",
+    expressiveness: 62,
+    pace: 58,
+    mood: "explainer",
+    sampleScript:
+      "Here's the real reason your phone battery feels weaker after two years. <breath> It isn't one big failure—it's hundreds of tiny chemical cycles wearing down how smoothly energy moves inside.",
+    banglaSampleScript:
+      "দুই বছর পর আপনার ফোনের ব্যাটারি দ্রুত শেষ হয়ে যাওয়ার আসল কারণটা কী জানেন? <breath> এটা হঠাৎ কোনো ত্রুটি নয়... প্রতিদিনের চার্জিং সাইকেল ধীরে ধীরে ব্যাটারির ভেতরের ক্ষমতা কমিয়ে দেয়।",
+  },
+  {
+    id: "history-guide",
+    name: "History Guide (ইতিহাস কথক)",
+    summary: "Calm documentary explainer for history and deep-dive essays.",
+    bestVoice: "Charon",
+    direction:
+      "Calm, absorbing documentary historian explaining big moments clearly; rich grounded tone, effortless rhythm, and respectful pauses that let key facts resonate",
+    expressiveness: 64,
+    pace: 40,
+    mood: "explainer",
+    sampleScript:
+      "<breath> Centuries before GPS existed, sailors crossed open oceans using just the stars and a brass astrolabe. <sigh> One misread angle meant missing an entire coastline by hundreds of miles.",
+    banglaSampleScript:
+      "<breath> জিপিএস আসার বহু শতাব্দী আগেও নাবিকরা শুধু আকাশের তারা আর পিতলের যন্ত্র দেখে বিশাল সমুদ্র পাড়ি দিতেন। <sigh> কোণের সামান্য একটু ভুলেই হারিয়ে যেত পুরো উপকূল।",
+  },
+  {
     id: "explainer",
     name: "Clear Explainer",
     summary: "Engaging teacher cadence that keeps complex ideas effortless.",
@@ -236,7 +344,7 @@ export const STYLE_RECIPES: StyleRecipe[] = [
       "Curious, articulate host explaining a fascinating idea clearly with buoyant phrasing and subtle pauses before key insights",
     expressiveness: 64,
     pace: 58,
-    mood: "narration",
+    mood: "explainer",
     sampleScript:
       "Here's why airplane windows are always rounded. <breath> Sharp corners trap stress right at the edges—so one tiny curve spreads that pressure evenly across the entire frame.",
   },

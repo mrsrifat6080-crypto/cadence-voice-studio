@@ -26,7 +26,7 @@ export interface StyleRecipe {
   pace: number;
   sampleScript: string;
   banglaSampleScript?: string;
-  mood?: "storytelling" | "mystery" | "conversational" | "narration";
+  mood?: "storytelling" | "mystery" | "explainer" | "conversational" | "narration";
 }
 
 export interface StoryCharacter {
@@ -43,6 +43,7 @@ export interface StoryCharacter {
   defaultLanguage: string;
   englishSample: string;
   banglaSample: string;
+  category: "mystery" | "storytelling" | "explainer";
 }
 
 export interface SpeakerAssignment {

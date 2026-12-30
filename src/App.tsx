@@ -554,52 +554,54 @@ export default function App() {
         <PWAInstallBanner />
 
         <main className="flex-1">
-          {activeTab === "studio" && (
-            <StudioView
-              draft={draft}
-              currentTake={currentTake}
-              autoPlayKey={autoPlayKey}
-              isGenerating={isGenerating}
-              isHumanizing={isHumanizing}
-              previewingVoiceId={
-                previewingKey?.startsWith("voice-")
-                  ? (previewingKey.replace("voice-", "") as VoiceId)
-                  : null
-              }
-              errorMessage={errorMessage}
-              humanizeNotes={humanizeNotes}
-              onUpdateDraft={handleUpdateDraft}
-              onGenerate={handleGenerate}
-              onHumanize={handleHumanize}
-              onPreviewVoice={handlePreviewVoice}
-              onDismissError={() => setErrorMessage(null)}
-              onSwitchMode={handleSwitchMode}
-            />
-          )}
+          <div key={activeTab} className="liquid-view-enter">
+            {activeTab === "studio" && (
+              <StudioView
+                draft={draft}
+                currentTake={currentTake}
+                autoPlayKey={autoPlayKey}
+                isGenerating={isGenerating}
+                isHumanizing={isHumanizing}
+                previewingVoiceId={
+                  previewingKey?.startsWith("voice-")
+                    ? (previewingKey.replace("voice-", "") as VoiceId)
+                    : null
+                }
+                errorMessage={errorMessage}
+                humanizeNotes={humanizeNotes}
+                onUpdateDraft={handleUpdateDraft}
+                onGenerate={handleGenerate}
+                onHumanize={handleHumanize}
+                onPreviewVoice={handlePreviewVoice}
+                onDismissError={() => setErrorMessage(null)}
+                onSwitchMode={handleSwitchMode}
+              />
+            )}
 
-          {activeTab === "voices" && (
-            <VoiceLibraryView
-              previewingKey={previewingKey}
-              playingKey={playingKey}
-              errorMessage={errorMessage}
-              onDismissError={() => setErrorMessage(null)}
-              onPreviewVoice={handlePreviewVoice}
-              onPreviewCharacter={handlePreviewCharacter}
-              onStopPreview={stopPreview}
-              onUseVoice={handleUseVoice}
-              onUseCharacter={handleUseCharacter}
-              onUseRecipe={handleUseRecipe}
-            />
-          )}
+            {activeTab === "voices" && (
+              <VoiceLibraryView
+                previewingKey={previewingKey}
+                playingKey={playingKey}
+                errorMessage={errorMessage}
+                onDismissError={() => setErrorMessage(null)}
+                onPreviewVoice={handlePreviewVoice}
+                onPreviewCharacter={handlePreviewCharacter}
+                onStopPreview={stopPreview}
+                onUseVoice={handleUseVoice}
+                onUseCharacter={handleUseCharacter}
+                onUseRecipe={handleUseRecipe}
+              />
+            )}
 
-          {activeTab === "takes" && (
-            <SavedTakesView
-              takes={takes}
-              onLoadTake={handleLoadTake}
-              onDeleteTake={handleDeleteTake}
-              onStartCreating={() => setActiveTab("studio")}
-            />
-          )}
+            {activeTab === "takes" && (
+              <SavedTakesView
+                takes={takes}
+                onLoadTake={handleLoadTake}
+                onDeleteTake={handleDeleteTake}
+                onStartCreating={() => setActiveTab("studio")}
+              />
+            )}
+          </div>
         </main>
 
         <DeveloperSection />

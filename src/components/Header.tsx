@@ -54,7 +54,7 @@ export function Header({
                 type="button"
                 aria-current={isActive ? "page" : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D93829] sm:px-4 sm:py-2 sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-all duration-200 ease-out active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D93829] sm:px-4 sm:py-2 sm:text-sm ${
                   isActive
                     ? "liquid-thumb font-semibold text-[#0F172A]"
                     : "text-[#475569] hover:bg-white/40 hover:text-[#0F172A]"

@@ -42,6 +42,15 @@ export function VoiceLibraryView({
   onUseRecipe,
 }: VoiceLibraryViewProps) {
   const [sampleLang, setSampleLang] = useState<"bn-BD" | "en-US">("bn-BD");
+  const [categoryFilter, setCategoryFilter] = useState<
+    "all" | "explainer" | "story"
+  >("all");
+
+  const visibleCharacters = STORY_CHARACTERS.filter((char) => {
+    if (categoryFilter === "all") return true;
+    if (categoryFilter === "explainer") return char.category === "explainer";
+    return char.category === "mystery" || char.category === "storytelling";
+  });
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
@@ -50,7 +59,7 @@ export function VoiceLibraryView({
           Voice Library
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-[#475569]">
-          Audition expressive storytelling and mystery characters in Bangla or English, alongside our five base studio voices and delivery recipes.
+          Audition explainer, storytelling, and mystery characters in Bangla or English, alongside our five base studio voices and delivery recipes.
         </p>
       </div>
 
@@ -60,7 +69,7 @@ export function VoiceLibraryView({
         </div>
       )}
 
-      {/* Storytelling & Mystery Characters */}
+      {/* Explainer, Storytelling & Mystery Characters */}
       <section aria-labelledby="characters-heading">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -68,49 +77,83 @@ export function VoiceLibraryView({
               id="characters-heading"
               className="font-display text-lg font-semibold text-[#0F172A]"
             >
-              Storytelling & Mystery Characters
+              Voice Characters
             </h2>
             <p className="mt-0.5 text-xs text-[#475569]">
-              Tuned for suspense, folklore, thriller fiction, and late-night narration.
+              Tuned for clear explainers, tech briefings, history, folklore, and suspense narration.
             </p>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="Character preview language"
-            className="liquid-track inline-flex items-center gap-1 rounded-full p-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sampleLang === "bn-BD"}
-              onClick={() => setSampleLang("bn-BD")}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                sampleLang === "bn-BD"
-                  ? "liquid-thumb text-[#0F172A]"
-                  : "text-[#475569] hover:text-[#0F172A]"
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="tablist"
+              aria-label="Character category filter"
+              className="liquid-track inline-flex items-center gap-1 rounded-full p-1"
             >
-              বাংলা
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sampleLang === "en-US"}
-              onClick={() => setSampleLang("en-US")}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                sampleLang === "en-US"
-                  ? "liquid-thumb text-[#0F172A]"
-                  : "text-[#475569] hover:text-[#0F172A]"
-              }`}
+              {(
+                [
+                  { id: "all", label: "All (6)" },
+                  { id: "explainer", label: "Explainer" },
+                  { id: "story", label: "Story & Mystery" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={categoryFilter === tab.id}
+                  onClick={() => setCategoryFilter(tab.id)}
+                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-out ${
+                    categoryFilter === tab.id
+                      ? "liquid-thumb text-[#0F172A]"
+                      : "text-[#475569] hover:text-[#0F172A]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Character preview language"
+              className="liquid-track inline-flex items-center gap-1 rounded-full p-1"
             >
-              English
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sampleLang === "bn-BD"}
+                onClick={() => setSampleLang("bn-BD")}
+                className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out ${
+                  sampleLang === "bn-BD"
+                    ? "liquid-thumb text-[#0F172A]"
+                    : "text-[#475569] hover:text-[#0F172A]"
+                }`}
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sampleLang === "en-US"}
+                onClick={() => setSampleLang("en-US")}
+                className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out ${
+                  sampleLang === "en-US"
+                    ? "liquid-thumb text-[#0F172A]"
+                    : "text-[#475569] hover:text-[#0F172A]"
+                }`}
+              >
+                English
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {STORY_CHARACTERS.map((char) => {
+        <div
+          key={categoryFilter}
+          className="liquid-mode-enter grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {visibleCharacters.map((char) => {
             const key = `char-${char.id}-${sampleLang}`;
             const isLoading = previewingKey === key;
             const isPlaying = playingKey === key;
@@ -120,7 +163,7 @@ export function VoiceLibraryView({
             return (
               <article
                 key={char.id}
-                className="liquid-glass flex flex-col overflow-hidden rounded-[26px] p-2"
+                className="liquid-glass flex flex-col overflow-hidden rounded-[26px] p-2 transition-transform duration-200 ease-out hover:-translate-y-0.5"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-[#0F172A]">
                   <img
@@ -148,7 +191,10 @@ export function VoiceLibraryView({
                     {char.description}
                   </p>
 
-                  <p className="liquid-glass-well mt-3 flex-1 rounded-[16px] p-3 text-xs leading-relaxed text-[#1E293B]">
+                  <p
+                    key={sampleLang}
+                    className="liquid-mode-enter liquid-glass-well mt-3 flex-1 rounded-[16px] p-3 text-xs leading-relaxed text-[#1E293B]"
+                  >
                     “{quote}”
                   </p>
 
@@ -232,7 +278,7 @@ export function VoiceLibraryView({
             return (
               <article
                 key={persona.id}
-                className="liquid-glass flex flex-col overflow-hidden rounded-[24px] p-2"
+                className="liquid-glass flex flex-col overflow-hidden rounded-[24px] p-2 transition-transform duration-200 ease-out hover:-translate-y-0.5"
               >
                 <div className="aspect-square w-full overflow-hidden rounded-[18px] bg-[#E2E8F0]">
                   <img
@@ -325,7 +371,7 @@ export function VoiceLibraryView({
           {STYLE_RECIPES.map((recipe, idx) => (
             <article
               key={recipe.id}
-              className="liquid-glass flex flex-col rounded-[24px] p-5"
+              className="liquid-glass flex flex-col rounded-[24px] p-5 transition-transform duration-200 ease-out hover:-translate-y-0.5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
