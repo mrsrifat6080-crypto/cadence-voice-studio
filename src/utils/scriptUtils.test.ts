@@ -122,3 +122,9 @@ test("parseDialogueLines and countSpokenWords support Bengali script and dari pu
   assert.equal(countSpokenWords("রাত ঠিক বারোটা বাজে। <breath> ..."), 4);
   assert.equal(sanitizeFileName("রাতের রহস্য"), "cadence-voiceover.wav");
 });
+
+test("computeWaveformPeaksFromWav handles corrupt base64 safely without throwing", () => {
+  const result = computeWaveformPeaksFromWav("%%%not-valid-base64%%%", 24);
+  assert.equal(result.peaks.length, 24);
+  assert.equal(result.durationSec, 0);
+});

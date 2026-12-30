@@ -172,10 +172,15 @@ export function computeWaveformPeaksFromWav(
     return { peaks: Array.from({ length: count }, () => 0.12), durationSec: 0 };
   }
 
-  const binary =
-    typeof atob === "function"
-      ? atob(base64)
-      : Buffer.from(base64, "base64").toString("binary");
+  let binary = "";
+  try {
+    binary =
+      typeof atob === "function"
+        ? atob(base64)
+        : Buffer.from(base64, "base64").toString("binary");
+  } catch {
+    return { peaks: Array.from({ length: count }, () => 0.12), durationSec: 0 };
+  }
 
   const len = binary.length;
   if (len < 44) {
@@ -221,7 +226,9 @@ export function computeWaveformPeaksFromWav(
         dataSize = Math.min(chunkSize, len - dataOffset);
         break;
       }
-      offset += 8 + chunkSize + (chunkSize % 2);
+      const nextOffset = offset + 8 + chunkSize + (chunkSize % 2);
+      if (nextOffset <= offset || nextOffset > len) break;
+      offset = nextOffset;
     }
   }
 

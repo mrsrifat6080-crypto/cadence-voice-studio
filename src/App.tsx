@@ -42,7 +42,8 @@ import {
 } from "./utils/takesStore";
 
 function createInitialDraft(): StudioDraft {
-  const defaultRecipe = STYLE_RECIPES[2]; // Calm Product Film
+  const defaultRecipe =
+    STYLE_RECIPES.find((r) => r.id === "product-film") ?? STYLE_RECIPES[0];
   const base: StudioDraft = {
     title: "Natural Rhythm Intro",
     mode: "single",
@@ -88,6 +89,8 @@ export default function App() {
   const [previewingKey, setPreviewingKey] = useState<string | null>(null);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewAbortRef = useRef<AbortController | null>(null);
+  const previewReqIdRef = useRef(0);
 
   useEffect(() => {
     listSavedTakes().then((items) => {
@@ -104,15 +107,20 @@ export default function App() {
 
   useEffect(() => {
     return () => {
+      previewAbortRef.current?.abort();
       previewAudioRef.current?.pause();
     };
   }, []);
 
   const stopPreview = () => {
+    previewReqIdRef.current += 1;
+    previewAbortRef.current?.abort();
+    previewAbortRef.current = null;
     if (previewAudioRef.current) {
       previewAudioRef.current.pause();
       previewAudioRef.current = null;
     }
+    setPreviewingKey(null);
     setPlayingKey(null);
   };
 
@@ -320,11 +328,23 @@ export default function App() {
       } else {
         const parsedTurns = parseDialogueLines(data.script || sourceScript);
         if (parsedTurns.length > 0) {
-          setDraft((prev) => ({
-            ...prev,
-            turns: parsedTurns,
-            customDirection: data.suggestedStyle || prev.customDirection,
-          }));
+          setDraft((prev) => {
+            const nextSpeakers = [...prev.speakers];
+            for (const turn of parsedTurns) {
+              const name = turn.speaker.trim();
+              if (name && !nextSpeakers.some((s) => s.speaker === name)) {
+                const fallbackVoice: VoiceId =
+                  nextSpeakers.length % 2 === 0 ? "Puck" : "Kore";
+                nextSpeakers.push({ speaker: name, voice: fallbackVoice });
+              }
+            }
+            return {
+              ...prev,
+              turns: parsedTurns,
+              speakers: nextSpeakers,
+              customDirection: data.suggestedStyle || prev.customDirection,
+            };
+          });
         }
       }
 
@@ -352,6 +372,10 @@ export default function App() {
     }
   ) => {
     stopPreview();
+    const reqId = previewReqIdRef.current;
+    const controller = new AbortController();
+    previewAbortRef.current = controller;
+
     setErrorMessage(null);
     setPreviewingKey(key);
 
@@ -359,6 +383,7 @@ export default function App() {
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           mode: "single",
           ...payload,
@@ -367,6 +392,7 @@ export default function App() {
       });
 
       const data = await res.json().catch(() => ({}));
+      if (reqId !== previewReqIdRef.current) return;
       if (!res.ok) {
         throw new Error(data.error || "Could not preview this voice.");
       }
@@ -378,13 +404,25 @@ export default function App() {
       audio.onended = () => setPlayingKey(null);
       audio.onerror = () => setPlayingKey(null);
       await audio.play();
-      setPlayingKey(key);
+      if (reqId === previewReqIdRef.current) {
+        setPlayingKey(key);
+      } else {
+        audio.pause();
+      }
     } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : "Could not play voice sample."
-      );
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      if (reqId === previewReqIdRef.current) {
+        setErrorMessage(
+          err instanceof Error ? err.message : "Could not play voice sample."
+        );
+      }
     } finally {
-      setPreviewingKey(null);
+      if (reqId === previewReqIdRef.current) {
+        setPreviewingKey(null);
+        previewAbortRef.current = null;
+      }
     }
   };
 
@@ -394,7 +432,7 @@ export default function App() {
     await runPreviewRequest(`voice-${voiceId}`, {
       script: persona.sampleLine,
       voice: persona.id,
-      language: draft.language,
+      language: "en-US",
       style: persona.defaultStyle,
     });
   };
@@ -466,6 +504,8 @@ export default function App() {
 
   const handleLoadTake = (take: SavedTake) => {
     stopPreview();
+    setErrorMessage(null);
+    setHumanizeNotes([]);
     setCurrentTake(take);
     setAutoPlayKey("");
     setDraft((prev) => ({

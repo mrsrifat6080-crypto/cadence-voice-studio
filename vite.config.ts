@@ -12,15 +12,15 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+        includeAssets: ['favicon.png', 'apple-touch-icon.png', 'app-mark.png'],
         manifest: {
           id: '/',
           name: 'Cadence — Natural Voiceover Studio',
           short_name: 'Cadence',
           description:
             'Expressive voiceover and storytelling studio with Bangla and English support, vocal cues, and mystery narrators.',
-          theme_color: '#0F172A',
-          background_color: '#F7F8FA',
+          theme_color: '#E8EFF8',
+          background_color: '#0F131F',
           display: 'standalone',
           start_url: '/',
           scope: '/',

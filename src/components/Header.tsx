@@ -27,13 +27,18 @@ export function Header({
   return (
     <header className="sticky top-0 z-30 px-2.5 pt-2.5 sm:px-6 sm:pt-4">
       <div className="liquid-glass-elevated mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-2 rounded-full px-3 sm:h-16 sm:gap-8 sm:px-5">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: Brand logo mark & single-line wordmark */}
         <button
           type="button"
           onClick={() => onSelectTab("studio")}
-          className="font-display shrink-0 whitespace-nowrap pl-1 text-[17px] font-bold tracking-tight text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D93829] sm:pl-2 sm:text-xl"
+          className="font-display inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[16px] font-bold tracking-tight text-[#0F172A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D93829] sm:gap-2.5 sm:pl-1 sm:text-xl"
         >
-          Cadence
+          <img
+            src="/app-mark.png"
+            alt="Cadence logo"
+            className="h-7 w-7 shrink-0 rounded-[9px] object-cover shadow-[0_4px_10px_-3px_rgba(15,23,42,0.35)] ring-1 ring-white/60 sm:h-8 sm:w-8 sm:rounded-[10px]"
+          />
+          <span className="hidden min-[380px]:inline">Cadence</span>
         </button>
 
         {/* Zone 2: Clean floating glass navigation tabs */}

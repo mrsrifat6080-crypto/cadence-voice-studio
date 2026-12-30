@@ -112,15 +112,34 @@ function getSafeErrorPayload(err: unknown): { status: number; message: string } 
 function estimateDurationFromText(text: string): number {
   const clean = text
     .replace(/<[^>]+>/g, " ")
-    .replace(/\|[^|]+\|/g, " oh ")
+    .replace(/\|[^|]+\|/g, " ")
+    .replace(/[.…—–\-।]+/g, " ")
     .trim();
-  const words = clean ? clean.split(/\s+/).length : 0;
+  const words = clean ? clean.split(/\s+/).filter(Boolean).length : 0;
   return Math.max(1, Math.round((words / 145) * 60));
 }
 
 function buildApp() {
   const app = express();
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    next();
+  });
   app.use(express.json({ limit: "1mb" }));
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      next: express.NextFunction
+    ) => {
+      if (err instanceof SyntaxError && "body" in err) {
+        res.status(400).json({ error: "Invalid JSON request body." });
+        return;
+      }
+      next(err);
+    }
+  );
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
@@ -325,6 +344,7 @@ function buildApp() {
       });
     } catch (err) {
       const safe = getSafeErrorPayload(err);
+      console.error("[tts]", safe.status, err instanceof Error ? err.name : "Error");
       res.status(safe.status).json({ error: safe.message });
     }
   });
@@ -433,8 +453,13 @@ function buildApp() {
       });
     } catch (err) {
       const safe = getSafeErrorPayload(err);
+      console.error("[humanize]", safe.status, err instanceof Error ? err.name : "Error");
       res.status(safe.status).json({ error: safe.message });
     }
+  });
+
+  app.use("/api/*", (_req, res) => {
+    res.status(404).json({ error: "API route not found." });
   });
 
   return app;

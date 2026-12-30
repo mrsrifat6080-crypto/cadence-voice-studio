@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Download,
@@ -10,6 +10,19 @@ import {
 } from "lucide-react";
 import type { SavedTake } from "../types";
 import { formatTimecode, sanitizeFileName } from "../utils/scriptUtils";
+
+function createAudioBlobUrl(base64: string, mimeType: string): string {
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return URL.createObjectURL(new Blob([bytes], { type: mimeType || "audio/wav" }));
+  } catch {
+    return `data:${mimeType || "audio/wav"};base64,${base64}`;
+  }
+}
 
 interface SavedTakesViewProps {
   takes: SavedTake[];
@@ -28,6 +41,25 @@ export function SavedTakesView({
   const [modeFilter, setModeFilter] = useState<"all" | "single" | "dialogue">("all");
   const [playingId, setPlayingId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeBlobUrlRef = useRef<string | null>(null);
+
+  const stopPlayback = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (activeBlobUrlRef.current?.startsWith("blob:")) {
+      URL.revokeObjectURL(activeBlobUrlRef.current);
+      activeBlobUrlRef.current = null;
+    }
+    setPlayingId(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopPlayback();
+    };
+  }, []);
 
   const filteredTakes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -43,35 +75,36 @@ export function SavedTakesView({
   }, [takes, query, modeFilter]);
 
   const togglePlay = (take: SavedTake) => {
-    const currentAudio = audioRef.current;
-    if (playingId === take.id && currentAudio) {
-      currentAudio.pause();
-      setPlayingId(null);
+    if (playingId === take.id && audioRef.current) {
+      stopPlayback();
       return;
     }
 
-    if (currentAudio) {
-      currentAudio.pause();
-    }
+    stopPlayback();
 
-    const src = `data:${take.mimeType || "audio/wav"};base64,${take.audioBase64}`;
+    const src = createAudioBlobUrl(take.audioBase64, take.mimeType || "audio/wav");
+    activeBlobUrlRef.current = src;
     const audio = new Audio(src);
     audioRef.current = audio;
-    audio.onended = () => setPlayingId(null);
-    audio.onerror = () => setPlayingId(null);
+    audio.onended = () => stopPlayback();
+    audio.onerror = () => stopPlayback();
     audio
       .play()
       .then(() => setPlayingId(take.id))
-      .catch(() => setPlayingId(null));
+      .catch(() => stopPlayback());
   };
 
   const handleDownload = (take: SavedTake) => {
+    const url = createAudioBlobUrl(take.audioBase64, take.mimeType || "audio/wav");
     const a = document.createElement("a");
-    a.href = `data:${take.mimeType || "audio/wav"};base64,${take.audioBase64}`;
+    a.href = url;
     a.download = sanitizeFileName(take.title);
     document.body.appendChild(a);
     a.click();
     a.remove();
+    if (url.startsWith("blob:")) {
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   };
 
   const formatDate = (iso: string) => {
@@ -244,9 +277,8 @@ export function SavedTakesView({
                   <button
                     type="button"
                     onClick={() => {
-                      if (playingId === take.id && audioRef.current) {
-                        audioRef.current.pause();
-                        setPlayingId(null);
+                      if (playingId === take.id) {
+                        stopPlayback();
                       }
                       onDeleteTake(take.id);
                     }}

@@ -104,14 +104,26 @@ export function StudioView({
     const targetId = focusedTurnId || draft.turns[draft.turns.length - 1]?.id;
     if (!targetId) return;
     const targetEl = turnRefs.current[targetId];
+    let nextCursor: number | null = null;
     const nextTurns = draft.turns.map((turn) => {
       if (turn.id !== targetId) return turn;
       const start = targetEl ? targetEl.selectionStart : turn.text.length;
       const end = targetEl ? targetEl.selectionEnd : turn.text.length;
-      const { value } = insertCueAtCursor(turn.text, start, end, token);
+      const { value, cursor } = insertCueAtCursor(turn.text, start, end, token);
+      nextCursor = cursor;
       return { ...turn, text: value };
     });
     onUpdateDraft({ turns: nextTurns });
+    if (nextCursor !== null) {
+      const savedCursor = nextCursor;
+      requestAnimationFrame(() => {
+        const el = turnRefs.current[targetId];
+        if (el) {
+          el.focus();
+          el.setSelectionRange(savedCursor, savedCursor);
+        }
+      });
+    }
   };
 
   const handleUpdateTurn = (id: string, patch: Partial<DialogueTurn>) => {
@@ -138,22 +150,25 @@ export function StudioView({
     onUpdateDraft({ turns: draft.turns.filter((t) => t.id !== id) });
   };
 
-  const handleUpdateSpeakerVoice = (speakerName: string, voice: VoiceId) => {
-    const nextSpeakers: SpeakerAssignment[] = draft.speakers.map((s) =>
-      s.speaker === speakerName ? { ...s, voice } : s
+  const handleUpdateSpeakerVoice = (index: number, voice: VoiceId) => {
+    const nextSpeakers: SpeakerAssignment[] = draft.speakers.map((s, i) =>
+      i === index ? { ...s, voice } : s
     );
     onUpdateDraft({ speakers: nextSpeakers });
   };
 
   const handleRenameSpeaker = (index: number, newName: string) => {
-    const oldName = draft.speakers[index]?.speaker;
+    const oldName = draft.speakers[index]?.speaker ?? "";
     const clean = newName.slice(0, 24);
     const nextSpeakers = draft.speakers.map((s, i) =>
       i === index ? { ...s, speaker: clean } : s
     );
-    const nextTurns = draft.turns.map((t) =>
-      t.speaker === oldName ? { ...t, speaker: clean } : t
-    );
+    const nextTurns =
+      oldName && oldName !== clean
+        ? draft.turns.map((t) =>
+            t.speaker === oldName ? { ...t, speaker: clean } : t
+          )
+        : draft.turns;
     onUpdateDraft({ speakers: nextSpeakers, turns: nextTurns });
   };
 
@@ -316,6 +331,7 @@ export function StudioView({
                     <input
                       id={`speaker-name-${idx}`}
                       type="text"
+                      maxLength={24}
                       value={speaker.speaker}
                       onChange={(e) => handleRenameSpeaker(idx, e.target.value)}
                       className="liquid-control w-24 rounded-[12px] px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] focus:outline-2 focus:outline-[#0F172A]/30"
@@ -328,7 +344,7 @@ export function StudioView({
                       value={speaker.voice}
                       onChange={(e) =>
                         handleUpdateSpeakerVoice(
-                          speaker.speaker,
+                          idx,
                           e.target.value as VoiceId
                         )
                       }

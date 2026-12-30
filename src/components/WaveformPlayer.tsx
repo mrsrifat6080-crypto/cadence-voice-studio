@@ -175,6 +175,7 @@ export function WaveformPlayer({
           }}
           onPause={() => setIsPlaying(false)}
           onPlay={() => setIsPlaying(true)}
+          onError={() => setIsPlaying(false)}
         />
       )}
 

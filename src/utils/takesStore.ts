@@ -28,6 +28,9 @@ export async function listSavedTakes(): Promise<SavedTake[]> {
     const db = await openDatabase();
     return await new Promise<SavedTake[]>((resolve, reject) => {
       const tx = db.transaction(TAKES_STORE, "readonly");
+      tx.oncomplete = () => db.close();
+      tx.onabort = () => db.close();
+      tx.onerror = () => db.close();
       const store = tx.objectStore(TAKES_STORE);
       const req = store.getAll();
       req.onsuccess = () => {
@@ -47,6 +50,9 @@ export async function saveTake(take: SavedTake): Promise<void> {
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(TAKES_STORE, "readwrite");
+      tx.oncomplete = () => db.close();
+      tx.onabort = () => db.close();
+      tx.onerror = () => db.close();
       const store = tx.objectStore(TAKES_STORE);
       const req = store.put(take);
       req.onsuccess = () => resolve();
@@ -62,6 +68,9 @@ export async function deleteSavedTake(id: string): Promise<void> {
     const db = await openDatabase();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(TAKES_STORE, "readwrite");
+      tx.oncomplete = () => db.close();
+      tx.onabort = () => db.close();
+      tx.onerror = () => db.close();
       const store = tx.objectStore(TAKES_STORE);
       const req = store.delete(id);
       req.onsuccess = () => resolve();
