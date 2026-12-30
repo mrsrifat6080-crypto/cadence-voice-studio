@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cadence">
+  <rect width="512" height="512" rx="112" fill="#0F172A" />
+  <rect x="116" y="216" width="32" height="80" rx="16" fill="#F8FAFC" />
+  <rect x="178" y="156" width="32" height="200" rx="16" fill="#F8FAFC" />
+  <rect x="240" y="108" width="32" height="296" rx="16" fill="#D93829" />
+  <rect x="302" y="168" width="32" height="176" rx="16" fill="#F8FAFC" />
+  <rect x="364" y="220" width="32" height="72" rx="16" fill="#F8FAFC" />
+</svg>
