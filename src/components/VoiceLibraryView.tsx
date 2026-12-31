@@ -59,7 +59,7 @@ export function VoiceLibraryView({
           Voice Library
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-[#475569]">
-          Audition explainer, storytelling, and mystery characters in Bangla or English, alongside our five base studio voices and delivery recipes.
+          Audition explainer, storytelling, and mystery characters in Bangla or English, alongside our {VOICE_PERSONAS.length} base studio voices and delivery recipes.
         </p>
       </div>
 
@@ -266,7 +266,7 @@ export function VoiceLibraryView({
             Base Studio Voices
           </h2>
           <span className="text-xs text-[#475569]">
-            5 expressive voices · Live sample preview
+            {VOICE_PERSONAS.length} expressive voices · Live sample preview
           </span>
         </div>
 

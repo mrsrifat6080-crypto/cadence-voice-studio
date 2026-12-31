@@ -12,7 +12,18 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === "production";
 
-const ALLOWED_VOICES = new Set(["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]);
+const ALLOWED_VOICES = new Set([
+  "Kore",
+  "Puck",
+  "Charon",
+  "Fenrir",
+  "Zephyr",
+  "Aoede",
+  "Leda",
+  "Orus",
+  "Sulafat",
+  "Alnilam",
+]);
 const ALLOWED_LANGUAGES = new Set([
   "en-US", "en-GB", "en-AU", "bn-BD", "bn-IN", "es-ES",
   "fr-FR", "de-DE", "it-IT", "pt-BR", "ja-JP", "hi-IN",

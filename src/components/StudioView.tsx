@@ -565,7 +565,7 @@ export function StudioView({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
                   {VOICE_PERSONAS.map((persona) => {
                     const selected = draft.selectedVoice === persona.id;
                     return (
@@ -576,7 +576,8 @@ export function StudioView({
                           onUpdateDraft({ selectedVoice: persona.id })
                         }
                         aria-pressed={selected}
-                        className={`flex flex-col items-center gap-1 rounded-[16px] p-1.5 text-center transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-[#D93829] ${
+                        title={`${persona.name} — ${persona.register}`}
+                        className={`flex min-w-0 flex-col items-center gap-1 rounded-[16px] p-1 text-center transition-all duration-200 ease-out focus-visible:outline-2 focus-visible:outline-[#D93829] sm:p-1.5 ${
                           selected
                             ? "liquid-dark-btn scale-[1.02] text-white"
                             : "text-[#475569] hover:-translate-y-0.5 hover:bg-white/55 hover:text-[#0F172A]"
@@ -586,9 +587,9 @@ export function StudioView({
                           src={persona.portraitUrl}
                           alt={persona.name}
                           referrerPolicy="no-referrer"
-                          className="h-10 w-10 rounded-[12px] object-cover object-top"
+                          className="h-9 w-9 rounded-[11px] object-cover object-top sm:h-10 sm:w-10 sm:rounded-[12px]"
                         />
-                        <span className="truncate text-[11px] font-medium">
+                        <span className="max-w-full truncate text-[10.5px] font-medium sm:text-[11px]">
                           {persona.name}
                         </span>
                       </button>

@@ -1,6 +1,16 @@
 import type { DialogueTurn } from "./utils/scriptUtils";
 
-export type VoiceId = "Kore" | "Puck" | "Charon" | "Fenrir" | "Zephyr";
+export type VoiceId =
+  | "Kore"
+  | "Puck"
+  | "Charon"
+  | "Fenrir"
+  | "Zephyr"
+  | "Aoede"
+  | "Leda"
+  | "Orus"
+  | "Sulafat"
+  | "Alnilam";
 export type StudioTab = "studio" | "voices" | "takes";
 export type ScriptMode = "single" | "dialogue";
 export type QualityMode = "expressive" | "fast";

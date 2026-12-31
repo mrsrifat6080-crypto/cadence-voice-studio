@@ -80,6 +80,66 @@ export const VOICE_PERSONAS: VoicePersona[] = [
     defaultStyle:
       "Bright, warm, articulate storyteller with soft natural inflections and smiling warmth",
   },
+  {
+    id: "Aoede",
+    name: "Aoede",
+    register: "Mid soprano · Breezy",
+    character: "Easygoing, relaxed, effortlessly natural flow with warm conversational poise.",
+    bestFor: "Lifestyle podcasts, essays, calm explainer intros",
+    portraitUrl: "/src/assets/images/voice_portrait_aoede_1798707914485.jpg",
+    sampleLine:
+      "<breath> Sometimes the best ideas show up when you stop chasing them... right in the middle of a quiet walk with your phone left on the desk.",
+    defaultStyle:
+      "Breezy, relaxed, unhurried podcast host speaking naturally with gentle warmth and authentic micro-pauses",
+  },
+  {
+    id: "Leda",
+    name: "Leda",
+    register: "Light soprano · Youthful",
+    character: "Fresh, curious, lively pacing that brings upbeat clarity to quick scripts.",
+    bestFor: "Social reels, quick explainers, friendly onboarding",
+    portraitUrl: "/src/assets/images/voice_portrait_leda_1798707915657.jpg",
+    sampleLine:
+      "Okay, this trick saves way more time than it should! <laugh> Once you tap it once, you'll wonder why nobody mentioned it sooner.",
+    defaultStyle:
+      "Youthful, bright, naturally expressive creator speaking with upbeat clarity and zero forced hype",
+  },
+  {
+    id: "Orus",
+    name: "Orus",
+    register: "Low baritone · Firm",
+    character: "Steady, composed authority with crisp diction and calm, grounded weight.",
+    bestFor: "News briefs, deep documentaries, authoritative explainers",
+    portraitUrl: "/src/assets/images/voice_portrait_orus_1798707915406.jpg",
+    sampleLine:
+      "<breath> When the report finally went public on Tuesday, nobody expected the second chapter. That single footnote rewrote the entire timeline.",
+    defaultStyle:
+      "Calm, firm, authoritative documentary presenter with measured cadence, crisp articulation, and steady presence",
+  },
+  {
+    id: "Sulafat",
+    name: "Sulafat",
+    register: "Warm mezzo · Rich",
+    character: "Deeply empathetic, velvety tone built for intimate storytelling and emotion.",
+    bestFor: "Audiobooks, Bangla & English fiction, heartfelt brand films",
+    portraitUrl: "/src/assets/images/voice_portrait_sulafat_1798707917041.jpg",
+    sampleLine:
+      "<breath> She folded the letter neatly along its old crease... <sigh> and realized she wasn't really afraid of leaving anymore, only of forgetting the sound of rain on that roof.",
+    defaultStyle:
+      "Warm, velvety, deeply empathetic storyteller with close mic intimacy, soft swells, and soulful pauses",
+  },
+  {
+    id: "Alnilam",
+    name: "Alnilam",
+    register: "Mid-low baritone · Confident",
+    character: "Clear, poised, modern confidence with effortless rhythm for tech and business.",
+    bestFor: "Tech reviews, keynote scripts, modern product explainers",
+    portraitUrl: "/src/assets/images/voice_portrait_alnilam_1798707917052.jpg",
+    sampleLine:
+      "Speed is easy to measure. <breath> What actually sets great tools apart is how calm your focus feels an hour into real work.",
+    defaultStyle:
+      "Confident, crisp, modern presenter with clean studio articulation, balanced warmth, and purposeful timing",
+  },
 ];
 
 export const STORY_CHARACTERS: StoryCharacter[] = [
